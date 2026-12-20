@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Boring business finder</title>
+<meta name="claude:search" content="A search tool for unglamorous, steady businesses such as laundromats, vending routes, self-storage, pest control, trades, waste services, care services and retail essentials — 81 businesses in 14 categories. Enter a budget, pick one of 44 countries, a state and a category, and see which businesses fit, with estimated start-up and purchase costs, margins and owner profit in local currency, plus live for-sale listings refreshed daily and links to search more. Black interface with yellow buttons with range bars against your budget, like a business-for-sale marketplace filter.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;600&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#000;--bg2:#141414;--line:#2b2b2b;--ink:#fff;--mute:#b8b8b8;--rose:#ffd400;--dusk:#8c8c8c;--ok:#9fe3c0}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font:300 clamp(34px,5.4vw,56px)/1.05 "Inter Tight",Inter,sans-serif;margin:0 0 10px;letter-spacing:-.01em}
+h2{font:600 22px/1.2 "Inter Tight",Inter,sans-serif;margin:0}
+p.lede{color:var(--mute);max-width:62ch;margin:0 0 26px;font-size:17px}
+label{display:block;font-size:14px;color:var(--mute);margin-bottom:6px}
+input,select,button{font:inherit;font-size:16px;color:var(--ink)}
+input,select{width:100%;min-height:46px;background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--mute) 50%),linear-gradient(135deg,var(--mute) 50%,transparent 50%);background-position:calc(100% - 18px) 50%,calc(100% - 13px) 50%;background-size:5px 5px;background-repeat:no-repeat;padding-right:34px}
+:focus-visible{outline:2px solid var(--rose);outline-offset:2px}
+button{cursor:pointer;min-height:44px;border-radius:10px;border:1px solid var(--rose);background:var(--rose);color:#000;font-weight:600;padding:8px 14px}
+button:hover{background:#ffe14d;border-color:#ffe14d}
+button:disabled{opacity:.6;cursor:default}
+.seg button,.chips button{background:transparent;color:var(--rose);font-weight:400}
+.seg button:hover,.chips button:hover{background:#1f1a00}
+button[aria-pressed=true],.seg button[aria-pressed=true]{background:var(--rose);color:#000;border-color:var(--rose);font-weight:600}
+:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.panel{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;background:#0e0e0e;border:1px solid var(--line);border-radius:18px;padding:clamp(16px,2.4vw,28px)}
+.span2{grid-column:span 2}
+.money{display:flex;align-items:center;gap:8px}
+.money span{color:var(--mute);font-size:14px;white-space:nowrap}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-height:40px;padding:6px 12px;font-size:15px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{flex:1 1 auto}
+.rate{font-size:14px;color:var(--mute);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.rate input{width:110px;min-height:40px}
+.bar-top{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+.count{font:300 clamp(28px,4vw,44px)/1.05 "Inter Tight",Inter,sans-serif}
+.count b{font-weight:600;color:var(--rose)}
+.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
+.tools>div{width:200px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:16px}
+.card{background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:12px}
+.card.part{opacity:.86}
+.head{display:flex;justify-content:space-between;gap:10px;align-items:start}
+.cat{font-size:14px;color:var(--dusk)}
+.tag{font-size:13px;padding:3px 9px;border-radius:99px;white-space:nowrap;font-weight:600}
+.tag.full{background:var(--ok);color:#10261b}
+.tag.part{background:transparent;border:1px solid var(--rose);color:var(--rose)}
+.range{position:relative;height:30px}
+.range .track{position:absolute;inset:12px 0;background:#262626;border-radius:4px}
+.range .fill{position:absolute;top:8px;height:14px;border-radius:4px;background:var(--dusk)}
+.range .fill.b{top:16px;height:8px;background:var(--rose);opacity:.9}
+.range .fill.s{top:6px;height:8px}
+.range .you{position:absolute;top:0;bottom:0;width:2px;background:#fff}
+.range .you::after{content:"Your budget";position:absolute;top:-2px;left:6px;font-size:12px;color:#fff;white-space:nowrap}
+.range .you.r::after{left:auto;right:6px}
+.key{display:flex;gap:14px;font-size:13px;color:var(--mute);flex-wrap:wrap}
+.key i{display:inline-block;width:12px;height:6px;border-radius:2px;margin-right:5px;vertical-align:middle}
+dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px;margin:0}
+dt{font-size:13px;color:var(--mute)}
+dd{margin:0;font-weight:600}
+.why{color:var(--mute);font-size:15px;margin:0}
+.links{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto}
+.links a{color:var(--ink);text-decoration:none;border:1px solid var(--line);border-radius:10px;padding:9px 12px;font-size:14px;min-height:40px;display:inline-flex;align-items:center}
+.links a:hover{border-color:var(--rose)}
+.save{margin-left:auto;font-size:14px}
+.save[aria-pressed=true]{background:transparent;color:var(--rose);border-color:var(--rose)}
+.links a{border-color:var(--rose);color:var(--rose)}
+.live{border-top:1px solid var(--line);padding-top:12px;display:grid;gap:8px}
+.live h3{font:600 15px/1.3 Inter,sans-serif;margin:0;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.live h3 span{font-weight:400;color:var(--mute);font-size:13px}
+.live ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.live li a{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;text-decoration:none;color:var(--ink);background:#0a0a0a;border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.live li a:hover{border-color:var(--rose)}
+.live li b{font-weight:600;font-size:14px}
+.live li .pr{font-weight:600;color:var(--rose);white-space:nowrap}
+.live li small{grid-column:1/-1;color:var(--mute);font-size:13px}
+.live li.over a{opacity:.6}
+.live p{margin:0;font-size:14px;color:var(--mute)}
+.live button{font-size:14px;min-height:40px;justify-self:start}
+.livebar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;font-size:14px;color:var(--mute);margin-bottom:14px}
+.livebar b{color:var(--ink)}
+.empty{padding:40px 20px;text-align:center;color:var(--mute);border:1px dashed var(--line);border-radius:16px}
+.short{background:#0e0e0e;border-top:1px solid var(--line)}
+.short ul{list-style:none;padding:0;margin:14px 0;display:grid;gap:8px}
+.short li{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding:8px 0;flex-wrap:wrap}
+.note{font-size:13px;color:var(--mute);max-width:80ch}
+footer{color:var(--mute);font-size:13px}
+@media(max-width:860px){.panel{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.panel{grid-template-columns:minmax(0,1fr)}.span2{grid-column:auto}.tools>div{width:100%}}
+</style>
+</head>
+<body>
+<header class="band">
+ <div class="wrap">
+  <h1>Find a boring business you can afford</h1>
+  <p class="lede">Set your price, pick a country and state, and see which steady, unglamorous businesses fit — what they cost to start or buy, what owners typically keep, and where to look for real listings.</p>
+
+  <form class="panel" id="f" onsubmit="return false">
+   <div class="span2">
+    <label for="budget">Your budget</label>
+    <div class="money"><input id="budget" type="number" min="0" step="1000" inputmode="numeric"><span id="cur">USD</span></div>
+   </div>
+   <div class="span2">
+    <label>Quick prices</label>
+    <div class="chips" id="presets"></div>
+   </div>
+   <div>
+    <label for="country">Country</label>
+    <select id="country"></select>
+   </div>
+   <div>
+    <label for="state">State / province</label>
+    <select id="state"></select>
+   </div>
+   <div>
+    <label for="cat">Business type</label>
+    <select id="cat"></select>
+   </div>
+   <div>
+    <label for="biz">Business</label>
+    <select id="biz"></select>
+   </div>
+   <div class="span2">
+    <label>I want to</label>
+    <div class="seg" id="mode">
+     <button type="button" data-m="either" aria-pressed="true">Start or buy</button>
+     <button type="button" data-m="start" aria-pressed="false">Start new</button>
+     <button type="button" data-m="buy" aria-pressed="false">Buy existing</button>
+    </div>
+   </div>
+   <div class="span2">
+    <label>Owner time</label>
+    <div class="seg" id="time">
+     <button type="button" data-t="any" aria-pressed="true">Any</button>
+     <button type="button" data-t="1" aria-pressed="false">Mostly hands-off</button>
+     <button type="button" data-t="2" aria-pressed="false">Part-time</button>
+    </div>
+   </div>
+   <div class="span2 rate">
+    <span>Exchange rate: 1 USD =</span><input id="rate" type="number" step="0.01" min="0"><span id="cur2">USD</span>
+    <span>· local cost level <b id="lvl">100%</b></span>
+   </div>
+  </form>
+ </div>
+</header>
+
+<main class="band">
+ <div class="wrap">
+  <div class="bar-top">
+   <div class="count" id="count"></div>
+   <div class="tools">
+    <div><label for="q">Search</label><input id="q" type="search" placeholder="e.g. laundry, route, storage"></div>
+    <div><label for="sort">Sort by</label>
+     <select id="sort">
+      <option value="fit">Best profit for the price</option>
+      <option value="low">Lowest cost</option>
+      <option value="margin">Highest margin</option>
+      <option value="hands">Most hands-off</option>
+     </select></div>
+   </div>
+  </div>
+  <div class="key" style="margin-bottom:14px"><span><i style="background:var(--dusk)"></i>Cost to start</span><span><i style="background:var(--rose)"></i>Price to buy an existing one</span><span><i style="background:#fff;width:2px;height:12px"></i>Your budget</span></div>
+  <p class="livebar" id="livebar">Checking for live listings…</p>
+  <div class="grid" id="list"></div>
+  <p class="note" style="margin-top:22px">Costs, margins and owner profit are typical ranges (about), based on US market figures and scaled by each country's local cost level, the state's cost tier and the exchange rate above. They are guides for shortlisting, not quotes or live listings — use the listing links to see real businesses for sale.</p>
+ </div>
+</main>
+
+<section class="band short">
+ <div class="wrap">
+  <div class="bar-top" style="margin:0">
+   <h2 id="sh">Your shortlist</h2>
+   <div class="tools"><button type="button" id="copy">Copy shortlist</button><button type="button" id="clear">Clear</button></div>
+  </div>
+  <ul id="slist"></ul>
+  <p class="note" id="copied" aria-live="polite"></p>
+ </div>
+</section>
+
+<footer class="band"><div class="wrap">Boring business finder · estimates only, always verify financials, licences and local rules before buying or starting.</div></footer>
+
+<script>
+{
+// [name, category, start USD [min,max], buy USD [min,max], margin % [min,max], owner profit/yr USD [min,max], time 1 hands-off / 2 part-time / 3 full-time, why, recurring]
+const B = [
+ ["Laundromat","Laundry & cleaning",[200e3,600e3],[100e3,800e3],[20,35],[50e3,200e3],2,"Cash-flowing, everyone needs clean clothes, machines last 15+ years."],
+ ["Dry-cleaning drop-off store","Laundry & cleaning",[30e3,100e3],[50e3,300e3],[10,20],[30e3,90e3],3,"Outsource the cleaning plant, run a small counter with repeat customers."],
+ ["Commercial linen service","Laundry & cleaning",[300e3,1.5e6],[400e3,3e6],[15,25],[100e3,500e3],3,"Hotels, clinics and gyms sign long contracts for towels and sheets.",1],
+ ["Commercial cleaning (janitorial)","Laundry & cleaning",[5e3,30e3],[50e3,1e6],[10,25],[40e3,250e3],2,"Monthly office contracts, low start cost, easy to hire for.",1],
+ ["Window cleaning","Laundry & cleaning",[2e3,10e3],[20e3,200e3],[30,50],[30e3,120e3],2,"Ladders and squeegees, high margin, regular repeat rounds.",1],
+ ["Pressure washing","Laundry & cleaning",[3e3,15e3],[20e3,150e3],[30,50],[30e3,120e3],2,"Driveways, fleets and storefronts; one trailer gets you started."],
+ ["Self-storage facility","Property & parking",[500e3,3e6],[300e3,5e6],[40,60],[100e3,600e3],1,"Tenants rarely leave, almost no staff, steady rent rises.",1],
+ ["RV & boat storage lot","Property & parking",[300e3,2e6],[300e3,3e6],[40,60],[60e3,300e3],1,"Fenced land with spaces to rent; very little upkeep.",1],
+ ["Parking lot","Property & parking",[200e3,3e6],[200e3,3e6],[50,70],[30e3,300e3],1,"Land plus a pay machine; one of the most hands-off businesses there is.",1],
+ ["Billboard / outdoor ads","Property & parking",[30e3,300e3],[100e3,2e6],[40,60],[20e3,250e3],1,"Lease land, sell ad space on long contracts.",1],
+ ["Property management","Property & parking",[5e3,30e3],[100e3,1.5e6],[20,35],[50e3,300e3],3,"Monthly fees from landlords, sticky clients.",1],
+ ["Self-serve car wash","Auto",[300e3,1.2e6],[250e3,2e6],[25,40],[60e3,300e3],1,"Coin and card bays, mostly maintenance and cleaning."],
+ ["Auto repair shop","Auto",[100e3,400e3],[150e3,1e6],[10,20],[60e3,250e3],3,"Cars always break; loyal local customers."],
+ ["Tire shop","Auto",[100e3,300e3],[150e3,900e3],[10,20],[50e3,200e3],3,"Seasonal swaps and steady replacement demand."],
+ ["Towing company","Auto",[75e3,200e3],[150e3,1.5e6],[15,25],[50e3,300e3],3,"Police, insurer and parking-lot contracts keep trucks busy.",1],
+ ["Vending machine route","Routes & machines",[5e3,50e3],[20e3,150e3],[15,30],[10e3,60e3],1,"Restock weekly; start with a few machines and grow."],
+ ["ATM route","Routes & machines",[5e3,40e3],[20e3,200e3],[20,40],[10e3,80e3],1,"Earn a fee on every withdrawal from machines in shops and bars."],
+ ["Ice & water vending kiosk","Routes & machines",[30e3,120e3],[50e3,250e3],[40,60],[20e3,80e3],1,"Self-serve kiosks make ice and filtered water around the clock."],
+ ["Pool cleaning route","Home services",[5e3,20e3],[50e3,400e3],[30,50],[40e3,150e3],2,"Weekly visits, routes sell per account, very predictable.",1],
+ ["Pest control","Home services",[10e3,50e3],[100e3,1.5e6],[15,30],[50e3,300e3],2,"Quarterly service plans create recurring revenue.",1],
+ ["Lawn care & grounds","Home services",[10e3,50e3],[50e3,800e3],[15,25],[40e3,200e3],2,"Weekly contracts with homes and businesses.",1],
+ ["Gutter cleaning","Home services",[3e3,15e3],[20e3,150e3],[30,45],[25e3,100e3],2,"Simple twice-a-year job, easy to upsell guards."],
+ ["Chimney sweep & inspection","Home services",[10e3,40e3],[50e3,300e3],[30,45],[40e3,150e3],2,"Little competition, required inspections, loyal customers.",1],
+ ["Locksmith","Home services",[5e3,30e3],[50e3,400e3],[20,35],[40e3,150e3],3,"Emergency calls pay well; van-based, low overhead."],
+ ["Fence installation","Home services",[30e3,100e3],[150e3,1.5e6],[15,25],[60e3,300e3],3,"Steady demand from homeowners and builders."],
+ ["HVAC service","Trades",[20e3,100e3],[300e3,3e6],[10,20],[80e3,500e3],3,"Heating and cooling never go away; maintenance plans recur.",1],
+ ["Plumbing","Trades",[15e3,80e3],[250e3,2.5e6],[10,20],[80e3,400e3],3,"Essential service, emergency pricing, aging pipes everywhere."],
+ ["Septic pumping","Waste & rentals",[100e3,300e3],[300e3,2e6],[20,35],[80e3,400e3],2,"Required pump-outs every few years, few competitors.",1],
+ ["Junk removal","Waste & rentals",[15e3,60e3],[50e3,400e3],[20,40],[40e3,200e3],2,"A truck and two people; cleanouts, moves and renovations."],
+ ["Dumpster rental","Waste & rentals",[50e3,250e3],[200e3,2e6],[25,45],[60e3,400e3],2,"Builders and homeowners rent by the week."],
+ ["Portable toilet rental","Waste & rentals",[50e3,200e3],[150e3,1.5e6],[25,40],[50e3,300e3],2,"Building sites and events need them by law.",1],
+ ["Bookkeeping practice","Business services",[2e3,15e3],[50e3,600e3],[25,40],[40e3,250e3],2,"Monthly retainers from small firms, can run from home.",1],
+ ["Medical courier","Business services",[10e3,40e3],[50e3,500e3],[10,20],[30e3,150e3],3,"Labs and clinics need daily pickups on contract.",1],
+ ["Uniform & mat rental","Business services",[50e3,250e3],[150e3,1.5e6],[20,35],[50e3,300e3],2,"Weekly swaps of mats and workwear on yearly contracts.",1],
+ ["Residential house cleaning","Laundry & cleaning",[3e3,15e3],[30e3,500e3],[15,30],[30e3,150e3],2,"Weekly and bi-weekly homes on repeat; cheapest way in.",1],
+ ["Carpet & upholstery cleaning","Laundry & cleaning",[10e3,50e3],[50e3,400e3],[25,40],[40e3,150e3],2,"One truck-mounted unit, homes, offices and rentals."],
+ ["Trash can cleaning","Laundry & cleaning",[20e3,60e3],[30e3,150e3],[30,50],[20e3,90e3],2,"Monthly bin washing subscriptions on fixed routes.",1],
+ ["Mobile auto detailing","Auto",[5e3,25e3],[20e3,150e3],[30,50],[30e3,100e3],2,"A van and supplies; dealerships and fleets give repeat work."],
+ ["Oil change / quick lube","Auto",[150e3,500e3],[200e3,1.2e6],[15,25],[60e3,250e3],2,"Every car needs it a few times a year; fast, simple jobs."],
+ ["Auto body & collision shop","Auto",[150e3,500e3],[200e3,1.5e6],[10,20],[80e3,300e3],3,"Insurance work keeps the bays full."],
+ ["Driving school","Auto",[20e3,80e3],[50e3,500e3],[15,30],[40e3,200e3],2,"Every new driver needs lessons and test prep."],
+ ["Mobile home park","Property & parking",[500e3,3e6],[500e3,5e6],[40,60],[60e3,500e3],1,"Rent the land under the homes; tenants rarely move.",1],
+ ["Apartment laundry route","Property & parking",[50e3,300e3],[100e3,1.5e6],[20,35],[30e3,200e3],1,"Machines in apartment buildings on long revenue-share leases.",1],
+ ["Commercial kitchen rental","Property & parking",[100e3,400e3],[150e3,1e6],[25,40],[50e3,200e3],2,"Food trucks and caterers rent hours in a licensed kitchen.",1],
+ ["Bulk candy & gumball route","Routes & machines",[2e3,15e3],[10e3,60e3],[30,50],[5e3,30e3],1,"Cheapest route to start; refill machines monthly."],
+ ["Air & vacuum machines","Routes & machines",[10e3,50e3],[30e3,200e3],[40,60],[10e3,60e3],1,"Coin air pumps at gas stations, almost no upkeep."],
+ ["Arcade & claw machine route","Routes & machines",[10e3,60e3],[30e3,250e3],[25,40],[15e3,80e3],1,"Machines in malls, restaurants and laundromats."],
+ ["Painting contractor","Trades",[5e3,25e3],[50e3,600e3],[15,25],[40e3,200e3],2,"Homes, offices and rentals always need repainting."],
+ ["Electrical contractor","Trades",[15e3,80e3],[250e3,2.5e6],[10,20],[80e3,400e3],3,"Licensed trade with steady demand and few new entrants."],
+ ["Roofing","Trades",[20e3,100e3],[300e3,3e6],[10,20],[80e3,500e3],3,"Every roof is replaced eventually; storm work spikes demand."],
+ ["Garage door repair","Trades",[10e3,50e3],[100e3,1e6],[20,35],[60e3,300e3],3,"Urgent calls, simple parts, good prices."],
+ ["Appliance repair","Trades",[5e3,25e3],[50e3,400e3],[20,35],[40e3,150e3],3,"Fixing beats replacing; warranty companies send jobs."],
+ ["Asphalt sealcoating & paving","Trades",[20e3,80e3],[100e3,1.2e6],[20,35],[50e3,250e3],2,"Parking lots and driveways need resealing every few years."],
+ ["Backflow testing","Trades",[5e3,20e3],[50e3,300e3],[35,50],[40e3,150e3],2,"Annual tests are required by law for many buildings.",1],
+ ["Water damage & mold restoration","Trades",[30e3,150e3],[200e3,2e6],[15,30],[80e3,400e3],3,"Insurance-paid emergency work, all year round."],
+ ["Fire extinguisher & sprinkler inspection","Security & safety",[10e3,50e3],[150e3,1.5e6],[20,35],[60e3,300e3],2,"Inspections are legally required every year.",1],
+ ["Alarm & security monitoring","Security & safety",[20e3,100e3],[200e3,3e6],[25,40],[60e3,400e3],2,"Monthly monitoring contracts that run for years.",1],
+ ["Grease trap cleaning","Waste & rentals",[80e3,200e3],[200e3,1.5e6],[20,35],[60e3,300e3],2,"Restaurants must pump traps on a set schedule.",1],
+ ["Document shredding","Waste & rentals",[50e3,200e3],[150e3,1.5e6],[20,35],[50e3,300e3],2,"Offices, clinics and banks shred on recurring pickups.",1],
+ ["Scrap metal recycling yard","Waste & rentals",[100e3,500e3],[200e3,2e6],[10,20],[60e3,300e3],3,"Buy scrap by weight, sell it to mills."],
+ ["Equipment & tool rental yard","Waste & rentals",[150e3,700e3],[300e3,3e6],[20,35],[80e3,400e3],2,"Contractors and homeowners rent rather than buy."],
+ ["Tax prep & payroll service","Business services",[3e3,20e3],[50e3,700e3],[25,40],[40e3,250e3],2,"Same clients every year, busy season is predictable.",1],
+ ["Insurance agency","Business services",[10e3,50e3],[100e3,2e6],[20,35],[50e3,400e3],2,"Renewal commissions pay you year after year.",1],
+ ["Staffing agency","Business services",[20e3,100e3],[150e3,2e6],[5,12],[60e3,400e3],3,"Warehouses and factories always need temp workers."],
+ ["Commercial printing","Business services",[50e3,300e3],[100e3,1.5e6],[10,20],[50e3,250e3],3,"Labels, forms and signs for local businesses."],
+ ["Pallet recycling","Manufacturing & distribution",[50e3,200e3],[150e3,1.5e6],[10,20],[50e3,250e3],3,"Buy used pallets cheap, repair and resell to warehouses."],
+ ["Janitorial supply distributor","Manufacturing & distribution",[50e3,300e3],[200e3,3e6],[5,12],[60e3,400e3],3,"Repeat orders of paper, soap and bags from cleaning firms.",1],
+ ["Packaged ice plant","Manufacturing & distribution",[150e3,600e3],[250e3,2e6],[20,35],[60e3,300e3],2,"Bagged ice to stores, events and fishermen."],
+ ["Welding & fabrication shop","Manufacturing & distribution",[50e3,250e3],[150e3,1.5e6],[10,20],[60e3,300e3],3,"Custom metal work for farms, builders and factories."],
+ ["Wholesale bakery","Food production",[100e3,500e3],[150e3,1.5e6],[8,15],[50e3,250e3],3,"Bread and buns delivered daily to restaurants and shops.",1],
+ ["Tree & plant nursery","Agriculture",[50e3,300e3],[150e3,1.5e6],[15,25],[40e3,200e3],3,"Landscapers and builders buy every season."],
+ ["Feed & farm supply store","Agriculture",[100e3,400e3],[150e3,1e6],[8,15],[40e3,150e3],3,"Farmers and pet owners buy feed every week.",1],
+ ["Firewood supply","Agriculture",[10e3,50e3],[30e3,200e3],[25,40],[20e3,80e3],2,"Seasonal, cheap to start, easy delivery routes."],
+ ["Medical billing","Health & care",[5e3,30e3],[50e3,800e3],[25,40],[40e3,250e3],2,"Clinics outsource claims on monthly contracts.",1],
+ ["Home medical equipment rental","Health & care",[50e3,250e3],[150e3,1.5e6],[15,25],[50e3,250e3],2,"Wheelchairs, beds and oxygen rented monthly.",1],
+ ["Non-medical senior home care","Health & care",[30e3,100e3],[150e3,2e6],[10,20],[60e3,300e3],3,"An aging population needs help at home every week.",1],
+ ["Funeral home","Health & care",[300e3,1e6],[500e3,3e6],[15,25],[100e3,400e3],3,"Very stable demand and families stay loyal for generations."],
+ ["Childcare / daycare center","Health & care",[100e3,500e3],[200e3,2e6],[10,20],[60e3,300e3],3,"Parents pay weekly and waitlists are common.",1],
+ ["Hardware store","Retail essentials",[300e3,1e6],[200e3,1.5e6],[5,12],[50e3,200e3],3,"Local builders and homeowners buy here every week."],
+ ["Liquor store","Retail essentials",[100e3,500e3],[150e3,1.5e6],[8,15],[50e3,250e3],3,"Licences limit competition; steady repeat buyers."],
+ ["Gas station & convenience store","Retail essentials",[500e3,2e6],[500e3,4e6],[5,12],[80e3,400e3],3,"Fuel brings traffic, the store makes the margin."],
+];
+const T = {1:"Mostly hands-off",2:"Part-time / manager",3:"Full-time"};
+// country: [name, currency, locale, USD rate, cost level, states]  (+ = high-cost tier, - = lower-cost tier)
+const C = {
+ US:["United States","USD","en-US",1,1,"Alabama-|Alaska|Arizona|Arkansas-|+California|Colorado|+Connecticut|Delaware|+District of Columbia|Florida|Georgia|+Hawaii|Idaho-|Illinois|Indiana-|Iowa-|Kansas-|Kentucky-|Louisiana-|Maine|+Maryland|+Massachusetts|Michigan|Minnesota|Mississippi-|Missouri-|Montana|Nebraska-|Nevada|New Hampshire|+New Jersey|New Mexico-|+New York|North Carolina|North Dakota-|Ohio-|Oklahoma-|Oregon|Pennsylvania|Rhode Island|South Carolina-|South Dakota-|Tennessee-|Texas|Utah|Vermont|Virginia|+Washington|West Virginia-|Wisconsin|Wyoming"],
+ CA:["Canada","CAD","en-CA",1.38,.9,"Alberta|+British Columbia|Manitoba-|New Brunswick-|Newfoundland and Labrador-|Nova Scotia-|+Ontario|Prince Edward Island-|Quebec|Saskatchewan-|Yukon / NWT / Nunavut"],
+ GB:["United Kingdom","GBP","en-GB",.79,.95,"+London|+South East England|East of England|South West England|West Midlands-|East Midlands-|North West England-|North East England-|Yorkshire and the Humber-|Scotland-|Wales-|Northern Ireland-"],
+ AU:["Australia","AUD","en-AU",1.52,.95,"+New South Wales|+Victoria|Queensland|Western Australia|South Australia-|Tasmania-|Australian Capital Territory|Northern Territory"],
+ DE:["Germany","EUR","de-DE",.92,.9,"+Bavaria|+Baden-Württemberg|+Hamburg|Hesse|Berlin|North Rhine-Westphalia|Lower Saxony|Bremen|Rhineland-Palatinate|Schleswig-Holstein|Saarland-|Saxony-|Thuringia-|Brandenburg-|Saxony-Anhalt-|Mecklenburg-Vorpommern-"],
+ AE:["United Arab Emirates","AED","en-AE",3.67,.85,"+Dubai|+Abu Dhabi|Sharjah|Ajman-|Ras Al Khaimah-|Fujairah-|Umm Al Quwain-"],
+ IN:["India","INR","en-IN",84,.3,"+Maharashtra|+Delhi|+Karnataka|Tamil Nadu|Telangana|Gujarat|Kerala|West Bengal|Haryana|Punjab|Rajasthan-|Uttar Pradesh-|Madhya Pradesh-|Andhra Pradesh|Bihar-|Odisha-|Goa|Other state-"],
+ PK:["Pakistan","PKR","en-PK",280,.25,"+Islamabad Capital Territory|+Punjab|+Sindh|Khyber Pakhtunkhwa-|Balochistan-|Gilgit-Baltistan-|Azad Kashmir-"],
+ ZA:["South Africa","ZAR","en-ZA",18,.4,"+Gauteng|+Western Cape|KwaZulu-Natal|Eastern Cape-|Free State-|Limpopo-|Mpumalanga-|North West-|Northern Cape-"],
+ MX:["Mexico","MXN","es-MX",18,.45,"+Mexico City|+Nuevo León|+Jalisco|Quintana Roo|Baja California|Querétaro|Guanajuato|Puebla|State of Mexico|Yucatán|Chihuahua|Sonora|Veracruz-|Oaxaca-|Chiapas-|Other state-"],
+ SA:["Saudi Arabia","SAR","en-SA",3.75,.55,"+Riyadh|+Makkah (Jeddah)|+Eastern Province (Dammam)|Madinah|Asir-|Qassim-|Tabuk-|Other region-"],
+ QA:["Qatar","QAR","en-QA",3.64,.7,"+Doha|Al Rayyan|Al Wakrah|Other municipality-"],
+ KW:["Kuwait","KWD","en-KW",.31,.6,"+Capital|Hawalli|Farwaniya|Ahmadi|Mubarak Al-Kabeer|Jahra-"],
+ BH:["Bahrain","BHD","en-BH",.376,.6,"+Capital|Muharraq|Northern|Southern-"],
+ OM:["Oman","OMR","en-OM",.385,.55,"+Muscat|Dhofar|North Al Batinah|South Al Batinah-|Ad Dakhiliyah-|Other governorate-"],
+ NZ:["New Zealand","NZD","en-NZ",1.7,.9,"+Auckland|+Wellington|Canterbury|Waikato|Bay of Plenty|Otago|Other region-"],
+ IE:["Ireland","EUR","en-IE",.92,1,"+Dublin|Cork|Galway|Limerick|Other county-"],
+ FR:["France","EUR","fr-FR",.92,.9,"+Île-de-France|+Provence-Alpes-Côte d'Azur|Auvergne-Rhône-Alpes|Occitanie|Nouvelle-Aquitaine|Grand Est|Brittany|Pays de la Loire|Corsica|Hauts-de-France-|Normandy-|Bourgogne-Franche-Comté-|Centre-Val de Loire-"],
+ ES:["Spain","EUR","es-ES",.92,.75,"+Madrid|+Catalonia|+Balearic Islands|Basque Country|Valencia|Andalusia-|Canary Islands-|Galicia-|Castile and León-|Other region-"],
+ IT:["Italy","EUR","it-IT",.92,.8,"+Lombardy|+Lazio|Veneto|Emilia-Romagna|Piedmont|Tuscany|Campania-|Sicily-|Puglia-|Other region-"],
+ NL:["Netherlands","EUR","nl-NL",.92,.95,"+North Holland|+Utrecht|South Holland|North Brabant|Gelderland|Groningen-|Limburg-|Other province-"],
+ CH:["Switzerland","CHF","de-CH",.88,1.3,"+Zurich|+Geneva|Basel|Vaud|Bern|Lucerne|Ticino|Other canton-"],
+ SE:["Sweden","SEK","sv-SE",10.5,.9,"+Stockholm|Västra Götaland|Skåne|Uppsala|Other county-"],
+ NO:["Norway","NOK","nb-NO",10.8,1,"+Oslo|Viken|Vestland|Rogaland|Trøndelag|Other county-"],
+ PL:["Poland","PLN","pl-PL",4,.55,"+Masovia (Warsaw)|Lesser Poland (Kraków)|Lower Silesia (Wrocław)|Pomerania (Gdańsk)|Greater Poland|Silesia|Łódź|Other voivodeship-"],
+ PT:["Portugal","EUR","pt-PT",.92,.65,"+Lisbon|Porto (Norte)|Algarve|Madeira|Centro-|Alentejo-|Azores-"],
+ TR:["Turkey","TRY","tr-TR",35,.45,"+Istanbul|Ankara|İzmir|Antalya|Bursa|Other province-"],
+ SG:["Singapore","SGD","en-SG",1.34,.95,"+Central|East|West|North-East|North-"],
+ MY:["Malaysia","MYR","en-MY",4.4,.4,"+Kuala Lumpur|+Selangor|Penang|Johor|Perak-|Sabah-|Sarawak-|Other state-"],
+ PH:["Philippines","PHP","en-PH",57,.4,"+Metro Manila|Cebu|Davao|Calabarzon|Central Luzon|Other region-"],
+ ID:["Indonesia","IDR","id-ID",16000,.35,"+Jakarta|+Bali|West Java|East Java|Banten|Central Java-|North Sumatra-|Other province-"],
+ TH:["Thailand","THB","th-TH",34,.4,"+Bangkok|Phuket|Chiang Mai|Chonburi (Pattaya)|Other province-"],
+ VN:["Vietnam","VND","vi-VN",25000,.35,"+Ho Chi Minh City|+Hanoi|Da Nang|Hai Phong|Binh Duong|Other province-"],
+ JP:["Japan","JPY","ja-JP",150,.75,"+Tokyo|+Osaka|Kanagawa|Aichi|Kyoto|Fukuoka|Hokkaido-|Other prefecture-"],
+ KR:["South Korea","KRW","ko-KR",1380,.7,"+Seoul|+Gyeonggi|Busan|Incheon|Daegu|Daejeon|Other province-"],
+ BD:["Bangladesh","BDT","en-BD",120,.3,"+Dhaka|Chattogram|Sylhet|Khulna-|Rajshahi-|Other division-"],
+ LK:["Sri Lanka","LKR","en-LK",300,.3,"+Western (Colombo)|Central (Kandy)|Southern (Galle)|Other province-"],
+ BR:["Brazil","BRL","pt-BR",5.5,.5,"+São Paulo|+Rio de Janeiro|+Distrito Federal|Minas Gerais|Paraná|Santa Catarina|Rio Grande do Sul|Goiás|Bahia-|Pernambuco-|Ceará-|Other state-"],
+ AR:["Argentina","ARS","es-AR",1100,.5,"+Buenos Aires City|Buenos Aires Province|Córdoba|Santa Fe|Mendoza|Other province-"],
+ CO:["Colombia","COP","es-CO",4100,.4,"+Bogotá|+Antioquia (Medellín)|Valle del Cauca (Cali)|Atlántico (Barranquilla)|Bolívar (Cartagena)|Other department-"],
+ CL:["Chile","CLP","es-CL",950,.55,"+Santiago Metropolitan|Valparaíso|Biobío|Antofagasta|Other region-"],
+ NG:["Nigeria","NGN","en-NG",1550,.3,"+Lagos|+Abuja FCT|Rivers|Oyo|Kano-|Other state-"],
+ KE:["Kenya","KES","en-KE",129,.35,"+Nairobi|Mombasa|Kiambu|Nakuru|Kisumu|Other county-"],
+ EG:["Egypt","EGP","en-EG",49,.25,"+Cairo|+Giza|Alexandria|Red Sea|Other governorate-"],
+};
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const cats = [...new Set(B.map(b => b[1]))];
+const S = {mode:"either", time:"any", saved:[]};
+let store; try { store = JSON.parse(localStorage.getItem("bbf") || "{}"); } catch { store = {}; }
+
+$("country").innerHTML = Object.entries(C).sort((a,b) => a[0] == "US" ? -1 : b[0] == "US" ? 1 : a[1][0].localeCompare(b[1][0])).map(([k,v]) => `<option value="${k}">${v[0]}</option>`).join("");
+$("cat").innerHTML = `<option value="">All types</option>` + cats.map(c => `<option>${c}</option>`).join("");
+
+const states = k => C[k][5].split("|").map(s => {
+  const hi = s[0] == "+", lo = s.endsWith("-");
+  return {n: s.replace(/^\+|-$/g, ""), m: hi ? 1.2 : lo ? .85 : 1};
+});
+const fillStates = () => {
+  const k = $("country").value;
+  $("state").innerHTML = `<option value="">Whole country</option>` + states(k).map(s => `<option value="${esc(s.n)}">${esc(s.n)}</option>`).join("");
+};
+const fillBiz = () => {
+  const c = $("cat").value, cur = $("biz").value;
+  const list = B.filter(b => !c || b[1] == c);
+  $("biz").innerHTML = `<option value="">All businesses</option>` + list.map(b => `<option>${esc(b[0])}</option>`).join("");
+  if (list.some(b => b[0] == cur)) $("biz").value = cur;
+};
+const ctry = () => C[$("country").value];
+const rate = () => +$("rate").value || ctry()[3];
+const mult = () => { const s = states($("country").value).find(x => x.n == $("state").value); return ctry()[4] * (s ? s.m : 1); };
+const fmt = v => new Intl.NumberFormat("en-US", {style:"currency", currency:ctry()[1], notation:"compact", maximumFractionDigits:1}).format(v);
+const round2 = v => { const p = 10 ** (Math.floor(Math.log10(v)) - 1); return Math.round(v / p) * p; };
+
+const fillPresets = () => {
+  const r = rate() * ctry()[4];
+  $("presets").innerHTML = [10e3,50e3,100e3,250e3,500e3,1e6,3e6].map(u => { const v = round2(u * r); return `<button type="button" data-v="${v}">${fmt(v)}</button>`; }).join("");
+  $("cur").textContent = $("cur2").textContent = ctry()[1];
+  $("lvl").textContent = Math.round(mult() * 100) + "% of US";
+};
+
+const loc = (b, i) => b[i].map(v => v * mult() * rate());
+function compute() {
+  const budget = +$("budget").value || 0, q = $("q").value.trim().toLowerCase();
+  const cat = $("cat").value, biz = $("biz").value;
+  return B.filter(b => (!cat || b[1] == cat) && (!biz || b[0] == biz) && (S.time == "any" || b[6] <= +S.time) && (!q || (b[0] + " " + b[1] + " " + b[7]).toLowerCase().includes(q)))
+   .map(b => {
+     const st = loc(b,2), by = loc(b,3), pr = loc(b,5);
+     const lo = S.mode == "start" ? st[0] : S.mode == "buy" ? by[0] : Math.min(st[0], by[0]);
+     const hi = S.mode == "start" ? st[1] : S.mode == "buy" ? by[1] : Math.max(st[1], by[1]);
+     return {b, st, by, pr, lo, hi, fit: (S.mode != "buy" && budget >= st[1]) || (S.mode != "start" && budget >= by[1]) ? "full" : budget >= lo ? "part" : "", ratio: (pr[0] + pr[1]) / (lo + Math.min(hi, budget || hi))};
+   }).filter(x => x.fit);
+}
+const sorters = {fit:(a,b)=>b.ratio-a.ratio, low:(a,b)=>a.lo-b.lo, margin:(a,b)=>b.b[4][1]-a.b[4][1], hands:(a,b)=>a.b[6]-b.b[6]||b.ratio-a.ratio};
+
+function searchUrl(name) {
+  const where = [$("state").value, ctry()[0]].filter(Boolean).join(" ");
+  const site = $("country").value == "US" ? "site:bizbuysell.com OR site:businessesforsale.com" : "site:businessesforsale.com OR \"business for sale\"";
+  return {
+    list: "https://www.google.com/search?q=" + encodeURIComponent(`${name} for sale ${where} ${site}`),
+    map: "https://www.google.com/maps/search/" + encodeURIComponent(`${name} in ${where}`),
+  };
+}
+
+function bar(x, budget) {
+  const r = rate(), L = Math.log10(2e3 * r * ctry()[4]), H = Math.log10(6e6 * r * ctry()[4]);
+  const p = v => Math.max(0, Math.min(100, (Math.log10(Math.max(v,1)) - L) / (H - L) * 100));
+  const seg = (a, c) => `<div class="fill ${c}" style="left:${p(a[0])}%;width:${Math.max(1.5, p(a[1]) - p(a[0]))}%"></div>`;
+  const yp = p(budget);
+  return `<div class="range" aria-hidden="true"><div class="track"></div>${S.mode != "buy" ? seg(x.st, "s") : ""}${S.mode != "start" ? seg(x.by, "b") : ""}<div class="you${yp > 70 ? " r" : ""}" style="left:${yp}%"></div></div>`;
+}
+
+// ---- live listings (stored in the page's db, filled by a daily scheduled task) ----
+const LIVE = {db:undefined, rows:[], reqs:new Set(), ready:false, err:"", open:new Set(), busy:new Set()};
+const slug = s => String(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "all";
+const reqId = (cc, rg, name) => `${cc.toLowerCase()}--${slug(rg || "all")}--${slug(name)}`;
+const usdRate = cur => (Object.values(C).find(c => c[1] == cur) || [0,0,0,0])[3];
+const toLocal = r => { const u = usdRate(r.currency); return u ? r.price / u * rate() : null; };
+const safeUrl = u => typeof u == "string" && /^https:\/\//i.test(u) ? u : "";
+const ago = d => { const t = Date.parse(d + "T12:00:00"); if (!t) return ""; const n = Math.round((Date.now() - t) / 864e5); return n <= 0 ? "today" : n == 1 ? "yesterday" : n + " days ago"; };
+
+function liveBlock(name, budget) {
+  if (LIVE.db === null) return "";
+  const head = `<h3>Live listings`;
+  if (!LIVE.ready) return `<div class="live">${head}</h3><p>${LIVE.err ? esc(LIVE.err) : "Loading…"}</p></div>`;
+  const cc = $("country").value, rg = $("state").value;
+  const all = LIVE.rows.filter(r => r.biz == name && r.country == cc && r.status != "gone");
+  const inReg = rg ? all.filter(r => r.region == rg) : all;
+  const pool = (inReg.length ? inReg : all).map(r => ({r, p: toLocal(r)})).sort((a, b) => (a.p ?? 9e99) - (b.p ?? 9e99));
+  const fits = pool.filter(x => x.p != null && x.p <= budget), shown = LIVE.open.has(name) ? pool : (fits.length ? fits : pool).slice(0, 3);
+  const id = reqId(cc, rg, name), asked = LIVE.reqs.has(id), busy = LIVE.busy.has(id);
+  const where = rg && inReg.length ? rg : ctry()[0];
+  const items = shown.map(({r, p}) => {
+    const u = safeUrl(r.url); if (!u) return "";
+    return `<li class="${p != null && p > budget ? "over" : ""}"><a href="${esc(u)}" target="_blank" rel="noopener"><b>${esc(r.title || name)}</b><span class="pr">${p != null ? esc(fmt(p)) : "Price on request"}</span>
+      <small>${esc([r.region, r.profit ? "profit " + fmt(r.profit / (usdRate(r.currency) || 1) * rate()) + "/yr" : "", r.source, r.found ? "found " + ago(r.found) : ""].filter(Boolean).join(" · "))}</small></a></li>`;
+  }).join("");
+  const more = pool.length > shown.length ? `<button type="button" data-more="${esc(name)}">Show all ${pool.length}</button>` : "";
+  const reqBtn = asked ? `<p>Requested — the next daily search will look for ${esc(name.toLowerCase())} listings in ${esc(rg || ctry()[0])}.</p>`
+    : `<button type="button" data-req="${esc(name)}" ${busy ? "disabled" : ""}>${busy ? "Requesting…" : pool.length ? "Ask for a fresh search" : "Request listings"}</button>`;
+  return `<div class="live">${head} <span>${pool.length ? `${fits.length} of ${pool.length} in budget · ${esc(where)}` : ""}</span></h3>
+    ${pool.length ? `<ul>${items}</ul>${more}` : `<p>No live listings stored yet for ${esc(rg || ctry()[0])}.</p>`}
+    ${LIVE.canWrite === false ? "" : reqBtn}</div>`;
+}
+
+function liveBar() {
+  const el = $("livebar");
+  if (LIVE.db === null) { el.textContent = "Live listings show when this page is opened in Claude while signed in."; return; }
+  if (!LIVE.ready) { el.textContent = LIVE.err || "Checking for live listings…"; return; }
+  const cc = $("country").value, n = LIVE.rows.filter(r => r.country == cc && r.status != "gone").length;
+  const last = LIVE.rows.map(r => r.checked || r.found || "").sort().pop();
+  el.innerHTML = `<span><b>${n}</b> live listings stored for ${esc(ctry()[0])}</span>` + (last ? `<span>· last refreshed ${esc(ago(last))}</span>` : "") + `<span>· a daily search adds new ones and removes sold ones</span>`;
+}
+
+async function bootLive() {
+  let db = null;
+  try { db = window.claude?.use ? await window.claude.use("db") : null; } catch { db = null; }
+  LIVE.db = db;
+  if (!db) { render(); return; }
+  const timer = setTimeout(() => { if (!LIVE.ready) { LIVE.err = "Live listings can't be reached yet."; render(); } }, 10000);
+  db.collection("listings").limit(1000).onSnapshot(snap => {
+    LIVE.rows = snap.docs.map(d => ({...d.data(), id: d.id}));
+    if (!snap.metadata.fromCache) { LIVE.ready = true; LIVE.err = ""; clearTimeout(timer); }
+    else if (!LIVE.ready && snap.size) LIVE.ready = true;
+    render();
+  }, e => { clearTimeout(timer); LIVE.err = "Live listings are unavailable right now."; render(); });
+  db.collection("requests").where("status", "==", "open").limit(1000).onSnapshot(snap => {
+    LIVE.reqs = new Set(snap.docs.map(d => d.id)); render();
+  }, () => {});
+}
+
+async function requestListings(name) {
+  const cc = $("country").value, rg = $("state").value, id = reqId(cc, rg, name);
+  if (!LIVE.db || LIVE.busy.has(id)) return;
+  LIVE.busy.add(id); render();
+  try {
+    await LIVE.db.collection("requests").doc(id).set({biz: name, country: cc, countryName: ctry()[0], region: rg || "", budget: +$("budget").value || 0, currency: ctry()[1], status: "open", at: new Date().toISOString()});
+    LIVE.reqs.add(id);
+  } catch (e) {
+    if (e && e.code == "invalid_argument") LIVE.canWrite = false;
+    $("copied").textContent = "Your request couldn't be saved. Only people who can edit this page can request listings.";
+  }
+  LIVE.busy.delete(id); render();
+}
+
+let rows = [];
+function render() {
+  const budget = +$("budget").value || 0;
+  const res = compute().sort(sorters[$("sort").value]);
+  const full = res.filter(x => x.fit == "full").length;
+  $("count").innerHTML = budget ? `<b>${res.length}</b> businesses fit ${esc(fmt(budget))}` + (res.length ? ` <span style="font-size:.5em;color:var(--mute)">${full} fully, ${res.length - full} at the entry level</span>` : "") : "Enter a budget to start";
+  rows = res.map(x => ({Business:x.b[0], Type:x.b[1], "Start cost":fmt(x.st[0]) + "–" + fmt(x.st[1]), "Buy price":fmt(x.by[0]) + "–" + fmt(x.by[1]), Margin:x.b[4].join("–") + "%", "Owner profit / yr":fmt(x.pr[0]) + "–" + fmt(x.pr[1]), "Owner time":T[x.b[6]], Fit:x.fit == "full" ? "Fits budget" : "Entry level fits", Listings:searchUrl(x.b[0]).list, "Live listings":LIVE.rows.filter(r => r.biz == x.b[0] && r.country == $("country").value && r.status != "gone").map(r => `${r.title} ${r.currency} ${r.price} ${r.url}`).join("; ")}));
+  $("list").innerHTML = res.length ? res.map(x => {
+    const u = searchUrl(x.b[0]), on = S.saved.includes(x.b[0]);
+    return `<article class="card ${x.fit}">
+     <div class="head"><div><h2>${esc(x.b[0])}</h2><div class="cat">${esc(x.b[1])}${x.b[8] ? " · recurring revenue" : ""}</div></div>
+     <span class="tag ${x.fit}">${x.fit == "full" ? "Fits budget" : "Entry level fits"}</span></div>
+     ${bar(x, budget)}
+     <dl>
+      <div><dt>Start new</dt><dd>${fmt(x.st[0])} – ${fmt(x.st[1])}</dd></div>
+      <div><dt>Buy existing</dt><dd>${fmt(x.by[0])} – ${fmt(x.by[1])}</dd></div>
+      <div><dt>Owner profit / year</dt><dd>${fmt(x.pr[0])} – ${fmt(x.pr[1])}</dd></div>
+      <div><dt>Profit margin</dt><dd>${x.b[4][0]}–${x.b[4][1]}%</dd></div>
+      <div><dt>Owner time</dt><dd>${T[x.b[6]]}</dd></div>
+      <div><dt>Payback (about)</dt><dd>${Math.max(1, Math.round(((x.lo + x.hi) / 2) / ((x.pr[0] + x.pr[1]) / 2)))} yrs</dd></div>
+     </dl>
+     <p class="why">${esc(x.b[7])}</p>
+     ${liveBlock(x.b[0], budget)}
+     <div class="links"><a href="${esc(u.list)}" target="_blank" rel="noopener">Find for sale</a><a href="${esc(u.map)}" target="_blank" rel="noopener">See local competitors</a>
+     <button type="button" class="save" data-s="${esc(x.b[0])}" aria-pressed="${on}">${on ? "Saved" : "Save"}</button></div>
+    </article>`;
+  }).join("") : `<div class="empty">${budget ? "Nothing fits these filters yet. Try a higher budget, another type, or “Start or buy”." : "Type a budget or tap a quick price above."}</div>`;
+  renderShort(); liveBar(); persist();
+}
+
+function renderShort() {
+  $("sh").textContent = `Your shortlist (${S.saved.length})`;
+  $("slist").innerHTML = S.saved.length ? S.saved.map(n => {
+    const b = B.find(x => x[0] == n); if (!b) return "";
+    const st = loc(b,2), by = loc(b,3), pr = loc(b,5);
+    return `<li><b>${esc(n)}</b><span>Start ${fmt(st[0])}–${fmt(st[1])} · Buy ${fmt(by[0])}–${fmt(by[1])} · Profit ${fmt(pr[0])}–${fmt(pr[1])}/yr</span></li>`;
+  }).join("") : `<li style="color:var(--mute)">Tap Save on any business to keep it here.</li>`;
+}
+
+function persist() {
+  try { localStorage.setItem("bbf", JSON.stringify({budget:$("budget").value, country:$("country").value, state:$("state").value, cat:$("cat").value, biz:$("biz").value, sort:$("sort").value, mode:S.mode, time:S.time, saved:S.saved, rates:store.rates || {}})); } catch {}
+}
+
+const setSeg = (id, attr, val) => document.querySelectorAll(`#${id} button`).forEach(b => b.setAttribute("aria-pressed", b.dataset[attr] == val));
+
+// events
+$("country").addEventListener("change", () => { fillStates(); $("rate").value = (store.rates || {})[$("country").value] || ctry()[3]; fillPresets(); render(); });
+$("state").addEventListener("change", () => { fillPresets(); render(); });
+$("cat").addEventListener("change", () => { fillBiz(); render(); });
+$("rate").addEventListener("input", () => { store.rates = {...(store.rates || {}), [$("country").value]: $("rate").value}; fillPresets(); render(); });
+["biz","sort","budget","q"].forEach(id => $(id).addEventListener("input", render));
+$("presets").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { $("budget").value = b.dataset.v; render(); } });
+$("mode").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { S.mode = b.dataset.m; setSeg("mode","m",S.mode); render(); } });
+$("time").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { S.time = b.dataset.t; setSeg("time","t",S.time); render(); } });
+$("list").addEventListener("click", e => { const m = e.target.closest("[data-more]"); if (m) { LIVE.open.add(m.dataset.more); render(); return; } const q = e.target.closest("[data-req]"); if (q) { requestListings(q.dataset.req); return; } const b = e.target.closest(".save"); if (!b) return; const n = b.dataset.s; S.saved = S.saved.includes(n) ? S.saved.filter(x => x != n) : [...S.saved, n]; render(); });
+$("clear").addEventListener("click", () => { S.saved = []; render(); });
+$("copy").addEventListener("click", async () => {
+  const txt = `Boring business shortlist — ${ctry()[0]}${$("state").value ? ", " + $("state").value : ""}, budget ${fmt(+$("budget").value || 0)}\n` + [...$("slist").querySelectorAll("li")].map(li => "• " + li.textContent).join("\n");
+  try { await navigator.clipboard.writeText(txt); $("copied").textContent = "Shortlist copied."; } catch { $("copied").textContent = "Copy was blocked by the browser — select the list and copy it by hand."; }
+});
+addEventListener("claude:export", e => e.detail.setRows("#list", rows));
+
+// boot
+const pick = (id, v) => { if (v != null && [...$(id).options].some(o => o.value == v)) $(id).value = v; };
+pick("country", store.country || "US"); fillStates(); pick("state", store.state ?? "Texas");
+pick("cat", store.cat || ""); fillBiz(); pick("biz", store.biz || ""); pick("sort", store.sort || "fit");
+$("rate").value = (store.rates || {})[$("country").value] || ctry()[3];
+$("budget").value = store.budget || 150000;
+S.mode = store.mode || "either"; S.time = store.time || "any"; S.saved = Array.isArray(store.saved) ? store.saved : [];
+setSeg("mode","m",S.mode); setSeg("time","t",S.time);
+fillPresets(); render();
+bootLive();
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
